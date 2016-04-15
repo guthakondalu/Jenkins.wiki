@@ -40,3 +40,25 @@ Option 2: Fix the mount option of /tmp
 As root, edit /etc/fstab configuration file and remove noexec from the mount option of /tmp directory. Then run:
 
 mount -o remount /tmp
+
+
+### Issue-2:
+### Cannot create temporary file
+
+Caused by: java.io.IOException: Permission denied
+at java.io.UnixFileSystem.createFileExclusively(Native Method)
+at java.io.File.checkAndCreate(File.java:1704)
+at java.io.File.createTempFile(File.java:1792)
+at java.io.File.createTempFile(File.java:1828)
+at hudson.remoting.RemoteClassLoader.createTempDir(RemoteClassLoader.java:281)
+at hudson.remoting.RemoteClassLoader.makeResource(RemoteClassLoader.java:262)
+at hudson.remoting.RemoteClassLoader.findResource(RemoteClassLoader.java:194)
+... 31 more
+After some research, it turned out that
+$ ls -ald /tmp
+drwxr-xr-x 8 root root 1024 2011-11-27 16:34 /tmp
+Hummmm.... That's why a temporary file could not be created!
+After I changed permissions to 777, all jobs started to execute as expected.
+So, I have two suggestions... either one you find more convenient:
+1. Make sure that temporary files are created under JENKINS_HOME/tmp, not /tmp;
+2. Perform sanity checks just after installation and after a configuration screen which stresses all known configuration issues, etc... telling the user that something needs to be re-mediated.
